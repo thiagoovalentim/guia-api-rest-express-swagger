@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guia de Estudos | API REST com Express + Swagger</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon">{ }</span>
+      <div>
+        <strong>Guia API REST</strong>
+        <small>Express + Swagger</small>
+      </div>
+    </div>
+
+    <nav class="menu">
+      <a href="#inicio">Início</a>
+      <a href="#conceitos">Conceitos</a>
+      <a href="#estrutura">Estrutura</a>
+      <a href="#terminal">Terminal</a>
+      <a href="#dependencias">Dependências</a>
+      <a href="#package">package.json</a>
+      <a href="#index">index.js</a>
+      <a href="#rotas">Rotas</a>
+      <a href="#swagger">Swagger</a>
+      <a href="#github">GitHub</a>
+      <a href="#testes">Como testar</a>
+      <a href="#checklist">Checklist</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <section id="inicio" class="hero section">
+      <div class="badge">Atividade 08 • Sistemas Web</div>
+      <h1>Criando uma API REST com Express + Swagger</h1>
+      <p>
+        Um guia completo, direto e visual explicando como criar, testar, documentar
+        e publicar uma API REST usando Node.js, Express, Swagger e GitHub.
+      </p>
+
+      <div class="hero-grid">
+        <div class="hero-card">
+          <span>01</span>
+          <strong>API REST</strong>
+          <p>Criação de rotas para listar, buscar, cadastrar, atualizar e remover produtos.</p>
+        </div>
+        <div class="hero-card">
+          <span>02</span>
+          <strong>Swagger</strong>
+          <p>Documentação visual da API com possibilidade de testar as rotas pelo navegador.</p>
+        </div>
+        <div class="hero-card">
+          <span>03</span>
+          <strong>GitHub</strong>
+          <p>Publicação do projeto em um repositório público para entrega no AVA.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="conceitos" class="section">
+      <div class="section-title">
+        <span>Conceitos</span>
+        <h2>Antes de codar: o que estamos criando?</h2>
+      </div>
+
+      <div class="cards-3">
+        <article class="card">
+          <h3>O que é uma API?</h3>
+          <p>
+            API é uma ponte de comunicação entre sistemas. Um front-end, aplicativo
+            ou outra aplicação faz uma requisição, e a API responde com dados.
+          </p>
+        </article>
+
+        <article class="card">
+          <h3>O que é REST?</h3>
+          <p>
+            REST é um padrão de arquitetura que usa métodos HTTP para organizar
+            operações como buscar, criar, atualizar e remover dados.
+          </p>
+        </article>
+
+        <article class="card">
+          <h3>O que é Swagger?</h3>
+          <p>
+            Swagger é uma documentação visual da API. Ele mostra as rotas,
+            os parâmetros, os exemplos de dados e permite testar tudo pelo navegador.
+          </p>
+        </article>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>CRUD</th>
+              <th>Método HTTP</th>
+              <th>Função</th>
+              <th>Rota usada</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Create</td>
+              <td><span class="method post">POST</span></td>
+              <td>Cadastrar produto</td>
+              <td><code>/produtos</code></td>
+            </tr>
+            <tr>
+              <td>Read</td>
+              <td><span class="method get">GET</span></td>
+              <td>Listar ou buscar produtos</td>
+              <td><code>/produtos</code> e <code>/produtos/:id</code></td>
+            </tr>
+            <tr>
+              <td>Update</td>
+              <td><span class="method put">PUT</span></td>
+              <td>Atualizar produto</td>
+              <td><code>/produtos/:id</code></td>
+            </tr>
+            <tr>
+              <td>Delete</td>
+              <td><span class="method delete">DELETE</span></td>
+              <td>Remover produto</td>
+              <td><code>/produtos/:id</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="estrutura" class="section">
+      <div class="section-title">
+        <span>Estrutura</span>
+        <h2>Arquivos finais do projeto</h2>
+      </div>
+
+      <div class="file-tree">
+<pre><code>atividade-api-rest/
+├── .gitignore
+├── README.md
+├── index.js
+├── package-lock.json
+├── package.json
+└── node_modules/  ← existe no computador, mas não vai para o GitHub</code></pre>
+      </div>
+
+      <div class="note">
+        <strong>Importante:</strong>
+        a pasta <code>node_modules</code> não deve ser enviada para o GitHub.
+        Ela é recriada quando alguém baixa o projeto e roda <code>npm install</code>.
+      </div>
+    </section>
+
+    <section id="terminal" class="section">
+      <div class="section-title">
+        <span>Terminal</span>
+        <h2>Passo a passo por linha de comando</h2>
+      </div>
+
+      <article class="step">
+        <div class="step-number">1</div>
+        <div>
+          <h3>Criar uma pasta organizada para projetos</h3>
+          <pre><code>cd $HOME
+mkdir Projetos
+cd Projetos</code></pre>
+          <p>
+            <code>cd $HOME</code> volta para a pasta principal do usuário.
+            <code>mkdir Projetos</code> cria uma pasta para organizar os projetos.
+            <code>cd Projetos</code> entra dentro dessa pasta.
+          </p>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="step-number">2</div>
+        <div>
+          <h3>Criar a pasta da atividade</h3>
+          <pre><code>mkdir atividade-api-rest
+cd atividade-api-rest</code></pre>
+          <p>
+            O primeiro comando cria a pasta do projeto.
+            O segundo comando entra nela. A partir daqui, todos os comandos serão executados
+            dentro do projeto.
+          </p>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="step-number">3</div>
+        <div>
+          <h3>Inicializar o projeto Node.js</h3>
+          <pre><code>npm.cmd init -y</code></pre>
+          <p>
+            Esse comando cria o arquivo <code>package.json</code>, que é a configuração
+            principal do projeto Node.js.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section id="dependencias" class="section">
+      <div class="section-title">
+        <span>Dependências</span>
+        <h2>Instalação das bibliotecas</h2>
+      </div>
+
+      <div class="code-block">
+        <div class="code-title">Instalar Express e Swagger</div>
+<pre><code>npm.cmd install express swagger-ui-express swagger-jsdoc</code></pre>
+      </div>
+
+      <div class="cards-3">
+        <article class="card">
+          <h3>express</h3>
+          <p>
+            Biblioteca usada para criar o servidor, as rotas e as respostas da API.
+          </p>
+        </article>
+
+        <article class="card">
+          <h3>swagger-ui-express</h3>
+          <p>
+            Cria a interface visual do Swagger no navegador, acessível em
+            <code>/api-docs</code>.
+          </p>
+        </article>
+
+        <article class="card">
+          <h3>swagger-jsdoc</h3>
+          <p>
+            Lê os comentários especiais do código e gera a documentação Swagger.
+          </p>
+        </article>
+      </div>
+
+      <div class="code-block">
+        <div class="code-title">Instalar Nodemon</div>
+<pre><code>npm.cmd install nodemon --save-dev</code></pre>
+      </div>
+
+      <div class="note">
+        <strong>Por que usar <code>--save-dev</code>?</strong>
+        O Nodemon é usado apenas durante o desenvolvimento. Ele reinicia o servidor
+        automaticamente sempre que você salva alterações no código.
+      </div>
+    </section>
+
+    <section id="package" class="section">
+      <div class="section-title">
+        <span>package.json</span>
+        <h2>Configuração dos scripts</h2>
+      </div>
+
+      <p>
+        Depois de inicializar o projeto, editamos a área <code>scripts</code>
+        do <code>package.json</code>.
+      </p>
+
+      <div class="code-block">
+        <div class="code-title">Scripts usados no projeto</div>
+<pre><code>{
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  }
+}</code></pre>
+      </div>
+
+      <div class="line-explain">
+        <div>
+          <code>"start": "node index.js"</code>
+          <p>Roda o servidor normalmente usando Node.js.</p>
+        </div>
+        <div>
+          <code>"dev": "nodemon index.js"</code>
+          <p>Roda o servidor em modo desenvolvimento, reiniciando automaticamente.</p>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-title">Rodar a API em modo desenvolvimento</div>
+<pre><code>npm.cmd run dev</code></pre>
+      </div>
+    </section>
+
+    <section id="index" class="section">
+      <div class="section-title">
+        <span>index.js</span>
+        <h2>Arquivo principal da API</h2>
+      </div>
+
+      <p>
+        O arquivo <code>index.js</code> concentra a configuração do Express,
+        a configuração do Swagger, os dados em memória e as rotas do CRUD.
+      </p>
+
+      <h3>1. Importação das bibliotecas</h3>
+      <div class="code-block">
+<pre><code>const express = require("express");
+const swaggerUi = require("swagger-ui-express");
+const swaggerJsdoc = require("swagger-jsdoc");</code></pre>
+      </div>
+
+      <div class="line-explain">
+        <div>
+          <code>express</code>
+          <p>Permite criar o servidor e as rotas da API.</p>
+        </div>
+        <div>
+          <code>swagger-ui-express</code>
+          <p>Exibe a documentação Swagger em uma página no navegador.</p>
+        </div>
+        <div>
+          <code>swagger-jsdoc</code>
+          <p>Gera a documentação a partir dos comentários escritos no código.</p>
+        </div>
+      </div>
+
+      <h3>2. Configuração inicial do servidor</h3>
+      <div class="code-block">
+<pre><code>const app = express();
+const PORT = 3000;
+
+app.use(express.json());</code></pre>
+      </div>
+
+      <div class="line-explain">
+        <div>
+          <code>const app = express();</code>
+          <p>Cria a aplicação Express.</p>
+        </div>
+        <div>
+          <code>const PORT = 3000;</code>
+          <p>Define que a API será executada na porta 3000.</p>
+        </div>
+        <div>
+          <code>app.use(express.json());</code>
+          <p>Permite que a API leia dados enviados em formato JSON.</p>
+        </div>
+      </div>
+
+      <h3>3. Lista de produtos em memória</h3>
+      <div class="code-block">
+<pre><code>let produtos = [
+  {
+    id: 1,
+    nome: "Notebook",
+    preco: 3500,
+    categoria: "Informática"
+  },
+  {
+    id: 2,
+    nome: "Mouse Gamer",
+    preco: 120,
+    categoria: "Periféricos"
+  }
+];</code></pre>
+      </div>
+
+      <p>
+        Essa lista simula um banco de dados simples. Os dados ficam salvos apenas
+        enquanto o servidor está rodando. Ao reiniciar, tudo volta ao estado inicial.
+      </p>
+
+      <h3>4. Configuração do Swagger</h3>
+      <div class="code-block">
+<pre><code>const swaggerOptions = {
+  definition: {
+    openapi: "3.0.0",
+    info: {
+      title: "API REST - Atividade 08",
+      version: "1.0.0",
+      description: "API REST criada com Express e Swagger"
+    },
+    servers: [
+      {
+        url: "http://localhost:3000",
+        description: "Servidor local"
+      }
+    ]
+  },
+  apis: ["./index.js"]
+};
+
+const swaggerDocs = swaggerJsdoc(swaggerOptions);
+
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));</code></pre>
+      </div>
+
+      <div class="line-explain">
+        <div>
+          <code>openapi: "3.0.0"</code>
+          <p>Define o padrão usado pela documentação.</p>
+        </div>
+        <div>
+          <code>info</code>
+          <p>Define título, versão e descrição da API no Swagger.</p>
+        </div>
+        <div>
+          <code>servers</code>
+          <p>Informa onde a API está rodando.</p>
+        </div>
+        <div>
+          <code>apis: ["./index.js"]</code>
+          <p>Diz ao Swagger para procurar a documentação dentro do próprio index.js.</p>
+        </div>
+        <div>
+          <code>app.use("/api-docs", ...)</code>
+          <p>Cria a página da documentação em <code>http://localhost:3000/api-docs</code>.</p>
+        </div>
+      </div>
+
+      <h3>5. Rota inicial</h3>
+      <div class="code-block">
+<pre><code>app.get("/", (req, res) => {
+  res.json({
+    mensagem: "API REST funcionando com Express e Swagger!"
+  });
+});</code></pre>
+      </div>
+
+      <p>
+        Essa rota serve para confirmar que a API está funcionando.
+        Ao acessar <code>http://localhost:3000</code>, ela retorna uma mensagem em JSON.
+      </p>
+
+      <h3>6. Listar produtos</h3>
+      <div class="code-block">
+<pre><code>app.get("/produtos", (req, res) => {
+  res.json(produtos);
+});</code></pre>
+      </div>
+
+      <p>
+        Essa rota retorna todos os produtos cadastrados na lista.
+      </p>
+
+      <h3>7. Buscar produto por ID</h3>
+      <div class="code-block">
+<pre><code>app.get("/produtos/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const produto = produtos.find((item) => item.id === id);
+
+  if (!produto) {
+    return res.status(404).json({
+      mensagem: "Produto não encontrado."
+    });
+  }
+
+  res.json(produto);
+});</code></pre>
+      </div>
+
+      <div class="line-explain">
+        <div>
+          <code>req.params.id</code>
+          <p>Pega o ID enviado na URL.</p>
+        </div>
+        <div>
+          <code>Number(...)</code>
+          <p>Converte o ID de texto para número.</p>
+        </div>
+        <div>
+          <code>find()</code>
+          <p>Procura um produto com o ID informado.</p>
+        </div>
+        <div>
+          <code>status(404)</code>
+          <p>Retorna erro quando o produto não é encontrado.</p>
+        </div>
+      </div>
+
+      <h3>8. Cadastrar produto</h3>
+      <div class="code-block">
+<pre><code>app.post("/produtos", (req, res) => {
+  const { nome, preco, categoria } = req.body;
+
+  if (!nome || preco === undefined || !categoria) {
+    return res.status(400).json({
+      mensagem: "Informe nome, preço e categoria do produto."
+    });
+  }
+
+  const novoProduto = {
+    id: produtos.length > 0 ? produtos[produtos.length - 1].id + 1 : 1,
+    nome,
+    preco,
+    categoria
+  };
+
+  produtos.push(novoProduto);
+
+  res.status(201).json({
+    mensagem: "Produto cadastrado com sucesso!",
+    produto: novoProduto
+  });
+});</code></pre>
+      </div>
+
+      <div class="line-explain">
+        <div>
+          <code>req.body</code>
+          <p>Pega os dados enviados no corpo da requisição.</p>
+        </div>
+        <div>
+          <code>status(400)</code>
+          <p>Retorna erro quando faltam dados obrigatórios.</p>
+        </div>
+        <div>
+          <code>produtos.push()</code>
+          <p>Adiciona o novo produto na lista.</p>
+        </div>
+        <div>
+          <code>status(201)</code>
+          <p>Indica que um recurso foi criado com sucesso.</p>
+        </div>
+      </div>
+
+      <h3>9. Atualizar produto</h3>
+      <div class="code-block">
+<pre><code>app.put("/produtos/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const { nome, preco, categoria } = req.body;
+
+  const produto = produtos.find((item) => item.id === id);
+
+  if (!produto) {
+    return res.status(404).json({
+      mensagem: "Produto não encontrado."
+    });
+  }
+
+  produto.nome = nome || produto.nome;
+  produto.preco = preco !== undefined ? preco : produto.preco;
+  produto.categoria = categoria || produto.categoria;
+
+  res.json({
+    mensagem: "Produto atualizado com sucesso!",
+    produto
+  });
+});</code></pre>
+      </div>
+
+      <p>
+        Essa rota atualiza um produto existente. Se algum campo não for enviado,
+        o valor antigo é mantido.
+      </p>
+
+      <h3>10. Remover produto</h3>
+      <div class="code-block">
+<pre><code>app.delete("/produtos/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const produtoExiste = produtos.some((item) => item.id === id);
+
+  if (!produtoExiste) {
+    return res.status(404).json({
+      mensagem: "Produto não encontrado."
+    });
+  }
+
+  produtos = produtos.filter((item) => item.id !== id);
+
+  res.json({
+    mensagem: "Produto removido com sucesso!"
+  });
+});</code></pre>
+      </div>
+
+      <div class="line-explain">
+        <div>
+          <code>some()</code>
+          <p>Verifica se existe algum produto com o ID informado.</p>
+        </div>
+        <div>
+          <code>filter()</code>
+          <p>Cria uma nova lista sem o produto removido.</p>
+        </div>
+      </div>
+
+      <h3>11. Inicializar o servidor</h3>
+      <div class="code-block">
+<pre><code>app.listen(PORT, () => {
+  console.log(`Servidor rodando em http://localhost:${PORT}`);
+  console.log(`Documentação Swagger em http://localhost:${PORT}/api-docs`);
+});</code></pre>
+      </div>
+
+      <p>
+        Essa parte liga o servidor na porta definida e mostra no terminal os links
+        da API e da documentação.
+      </p>
+    </section>
+
+    <section id="rotas" class="section">
+      <div class="section-title">
+        <span>Rotas</span>
+        <h2>Resumo das rotas da API</h2>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Método</th>
+              <th>Rota</th>
+              <th>Descrição</th>
+              <th>Exemplo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="method get">GET</span></td>
+              <td><code>/</code></td>
+              <td>Testa se a API está funcionando.</td>
+              <td><code>http://localhost:3000</code></td>
+            </tr>
+            <tr>
+              <td><span class="method get">GET</span></td>
+              <td><code>/produtos</code></td>
+              <td>Lista todos os produtos.</td>
+              <td><code>/produtos</code></td>
+            </tr>
+            <tr>
+              <td><span class="method get">GET</span></td>
+              <td><code>/produtos/:id</code></td>
+              <td>Busca um produto específico.</td>
+              <td><code>/produtos/1</code></td>
+            </tr>
+            <tr>
+              <td><span class="method post">POST</span></td>
+              <td><code>/produtos</code></td>
+              <td>Cadastra um novo produto.</td>
+              <td><code>{"nome":"Teclado","preco":250,"categoria":"Periféricos"}</code></td>
+            </tr>
+            <tr>
+              <td><span class="method put">PUT</span></td>
+              <td><code>/produtos/:id</code></td>
+              <td>Atualiza um produto existente.</td>
+              <td><code>/produtos/1</code></td>
+            </tr>
+            <tr>
+              <td><span class="method delete">DELETE</span></td>
+              <td><code>/produtos/:id</code></td>
+              <td>Remove um produto.</td>
+              <td><code>/produtos/2</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="swagger" class="section">
+      <div class="section-title">
+        <span>Swagger</span>
+        <h2>Como testar a API pelo navegador</h2>
+      </div>
+
+      <p>
+        Com o servidor rodando, acesse:
+      </p>
+
+      <div class="url-box">http://localhost:3000/api-docs</div>
+
+      <div class="cards-2">
+        <article class="card">
+          <h3>Testar GET</h3>
+          <ol>
+            <li>Abra <code>GET /produtos</code>.</li>
+            <li>Clique em <strong>Try it out</strong>.</li>
+            <li>Clique em <strong>Execute</strong>.</li>
+            <li>Veja a lista de produtos na resposta.</li>
+          </ol>
+        </article>
+
+        <article class="card">
+          <h3>Testar POST</h3>
+          <ol>
+            <li>Abra <code>POST /produtos</code>.</li>
+            <li>Clique em <strong>Try it out</strong>.</li>
+            <li>Insira o JSON de exemplo.</li>
+            <li>Clique em <strong>Execute</strong>.</li>
+          </ol>
+        </article>
+      </div>
+
+      <div class="code-block">
+        <div class="code-title">JSON para testar POST</div>
+<pre><code>{
+  "nome": "Teclado Mecânico",
+  "preco": 250,
+  "categoria": "Periféricos"
+}</code></pre>
+      </div>
+
+      <div class="cards-2">
+        <article class="card">
+          <h3>Testar PUT</h3>
+          <p>
+            Informe o ID do produto e envie um JSON com os novos dados.
+          </p>
+          <pre><code>{
+  "nome": "Notebook Gamer",
+  "preco": 4500,
+  "categoria": "Informática"
+}</code></pre>
+        </article>
+
+        <article class="card">
+          <h3>Testar DELETE</h3>
+          <p>
+            Informe o ID do produto que deseja remover e execute a rota.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="github" class="section">
+      <div class="section-title">
+        <span>GitHub</span>
+        <h2>Publicando o projeto</h2>
+      </div>
+
+      <article class="step">
+        <div class="step-number">1</div>
+        <div>
+          <h3>Criar o arquivo .gitignore</h3>
+<pre><code>node_modules
+.env</code></pre>
+          <p>
+            Isso impede que arquivos desnecessários ou sensíveis sejam enviados para o GitHub.
+          </p>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="step-number">2</div>
+        <div>
+          <h3>Inicializar o Git</h3>
+<pre><code>git init</code></pre>
+          <p>Transforma a pasta em um repositório Git local.</p>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="step-number">3</div>
+        <div>
+          <h3>Verificar arquivos</h3>
+<pre><code>git status</code></pre>
+          <p>Mostra os arquivos que serão versionados.</p>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="step-number">4</div>
+        <div>
+          <h3>Adicionar arquivos</h3>
+<pre><code>git add .</code></pre>
+          <p>Adiciona todos os arquivos ao próximo commit.</p>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="step-number">5</div>
+        <div>
+          <h3>Criar commit</h3>
+<pre><code>git commit -m "Atividade 08 - API REST com Express e Swagger"</code></pre>
+          <p>Salva uma versão do projeto no Git local.</p>
+        </div>
+      </article>
+
+      <article class="step">
+        <div class="step-number">6</div>
+        <div>
+          <h3>Conectar ao GitHub</h3>
+<pre><code>git branch -M main
+git remote add origin https://github.com/thiagoovalentim/atividade-api-rest.git
+git push -u origin main</code></pre>
+          <p>Renomeia a branch, conecta ao repositório remoto e envia o projeto para o GitHub.</p>
+        </div>
+      </article>
+    </section>
+
+    <section id="testes" class="section">
+      <div class="section-title">
+        <span>Execução</span>
+        <h2>Como outra pessoa testa a API</h2>
+      </div>
+
+      <div class="code-block">
+<pre><code>git clone https://github.com/thiagoovalentim/atividade-api-rest.git
+cd atividade-api-rest
+npm install
+npm run dev</code></pre>
+      </div>
+
+      <p>
+        Depois disso, a pessoa acessa:
+      </p>
+
+      <div class="url-grid">
+        <div class="url-box">http://localhost:3000</div>
+        <div class="url-box">http://localhost:3000/api-docs</div>
+      </div>
+
+      <div class="note">
+        <strong>Por que localhost não abre para outra pessoa?</strong>
+        <code>localhost</code> significa “este computador”. Então o professor precisa clonar
+        o projeto e rodar na máquina dele para acessar a API localmente.
+      </div>
+    </section>
+
+    <section id="checklist" class="section">
+      <div class="section-title">
+        <span>Checklist</span>
+        <h2>Conferência final da entrega</h2>
+      </div>
+
+      <div class="checklist">
+        <label><input type="checkbox" checked disabled> API criada com Express</label>
+        <label><input type="checkbox" checked disabled> Swagger funcionando em /api-docs</label>
+        <label><input type="checkbox" checked disabled> CRUD testado</label>
+        <label><input type="checkbox" checked disabled> index.js no GitHub</label>
+        <label><input type="checkbox" checked disabled> package.json no GitHub</label>
+        <label><input type="checkbox" checked disabled> .gitignore criado</label>
+        <label><input type="checkbox" checked disabled> node_modules fora do GitHub</label>
+        <label><input type="checkbox" checked disabled> Repositório público</label>
+      </div>
+
+      <div class="final-link">
+        <span>Link entregue no AVA</span>
+        <strong>https://github.com/thiagoovalentim/atividade-api-rest</strong>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
